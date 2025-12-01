@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FinnAI — 智能创作 · 极速体验</title>
+  <meta name="description" content="FinnAI — 专注于多模态创作工具（图像/视频/语音），为创作者和企业提供稳定、高效的AI服务。" />
+  <style>
+    :root{
+      --bg: #0f1724;
+      --card: rgba(255,255,255,0.03);
+      --muted: rgba(255,255,255,0.7);
+      --accent: linear-gradient(90deg,#00c2ff,#0066ff);
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius: 14px;
+      --glass-border: rgba(255,255,255,0.06);
+      --max-w:1200px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(0,118,255,0.08), transparent 10%),
+        radial-gradient(1000px 500px at 90% 90%, rgba(0,198,255,0.04), transparent 10%),
+        var(--bg);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.6;
+    }
+
+    /* Layout container */
+    .container{max-width:var(--max-w); margin:0 auto; padding:0 24px;}
+
+    /* NAV */
+    header {
+      position:sticky; top:0; z-index:60;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(15,23,36,0.65), rgba(15,23,36,0.25));
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .nav-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0;}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+    /* inline svg logo styling */
+    .logo-wrap{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#03203b 0%, #003b64 100%);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.6);padding:6px}
+    .brand h1{font-size:18px;margin:0;letter-spacing:0.6px}
+    nav ul{display:flex;gap:18px;align-items:center;margin:0;padding:0;list-style:none}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600;font-size:14px}
+    nav a:hover{color:white;background:var(--glass)}
+    .btn-cta{background:linear-gradient(90deg,#00c2ff,#0066ff); color:#051225; padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,198,255,0.12)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;color:var(--muted);cursor:pointer}
+
+    /* Mobile menu */
+    .hamburger{display:none; background:transparent;border:none;color:var(--muted); cursor:pointer}
+    .hamburger svg{width:22px;height:22px}
+    @media (max-width:900px){
+      nav ul{display:none}
+      .hamburger{display:inline-flex}
+    }
+
+    /* HERO */
+    .hero{
+      padding:64px 0 40px;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:28px;
+      align-items:center;
+    }
+    .hero-left h2{font-size:40px; margin:0 0 12px; line-height:1.02; letter-spacing:-0.6px}
+    .lead{color:rgba(230,238,248,0.84); font-size:18px; margin-bottom:20px}
+    .hero-actions{display:flex;gap:12px;align-items:center}
+    .feature-list{display:flex;gap:12px; margin-top:22px; flex-wrap:wrap}
+    .pill{background:var(--glass); padding:10px 12px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted)}
+
+    /* hero card (right) */
+    .hero-card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;padding:22px;border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 12px 40px rgba(3,23,56,0.6);
+    }
+    .model-row{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .model-thumb{width:64px;height:48px;border-radius:8px;background:linear-gradient(90deg,#004aad,#00b4ff);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .model-info h4{margin:0;font-size:16px}
+    .model-info p{margin:0;color:var(--muted);font-size:13px}
+
+    /* Sections */
+    section{padding:40px 0}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:22px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);
+      transition:transform .28s cubic-bezier(.2,.9,.3,1), box-shadow .28s;
+    }
+    .card:hover{transform:translateY(-8px); box-shadow: 0 20px 50px rgba(2,10,30,0.6)}
+    .card h3{margin:0 0 10px}
+    .card p{margin:0;color:var(--muted)}
+    .card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+    .small-muted{color:var(--muted);font-size:13px}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.8));z-index:120}
+    .modal{width:90%;max-width:720px;background:linear-gradient(180deg,#071124 0%, #081726 100%);padding:22px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 30px 80px rgba(0,0,0,0.7);color:#eaf6ff}
+    .modal h3{margin:0 0 8px}
+    .modal p{color:rgba(234,246,255,0.9)}
+    .close-x{background:transparent;border:none;color:var(--muted);font-size:18px;cursor:pointer}
+
+    /* Contact area */
+    .contact-grid{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+    .contact-card{padding:20px;border-radius:12px;background:var(--card);border:1px solid rgba(255,255,255,0.03)}
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    textarea{min-height:110px}
+
+    footer{padding:28px 0;color:var(--muted);border-top:1px solid rgba(255,255,255,0.03)}
+    .footer-inner{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+
+    @media (max-width:1100px){
+      .hero{grid-template-columns:1fr 360px}
+      .cards{grid-template-columns:repeat(2,1fr)}
+      .contact-grid{grid-template-columns:1fr}
+    }
+    @media (max-width:720px){
+      .hero{grid-template-columns:1fr; padding-top:28px}
+      .brand h1{font-size:16px}
+      .cards{grid-template-columns:1fr}
+    }
+
+    /* subtle entrance */
+    .fade-up{transform:translateY(14px);opacity:0;transition:transform .6s ease,opacity .6s ease}
+    .in-view{transform:none;opacity:1}
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <header>
+    <div class="container nav-inner" role="navigation" aria-label="主导航">
+      <a class="brand" href="#top">
+        <span class="logo-wrap" aria-hidden="true">
+          <!-- Inline SVG logo (clean, scalable) -->
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FinnAI 标志">
+            <rect x="0" y="0" width="64" height="64" rx="12" fill="url(#g1)"/>
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#00c2ff"/>
+                <stop offset="1" stop-color="#0066ff"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(12,12)">
+              <path d="M8 0 L16 0 L8 24 L0 24 Z" fill="rgba(255,255,255,0.95)"/>
+              <circle cx="28" cy="8" r="8" fill="rgba(255,255,255,0.9)"/>
+            </g>
+          </svg>
+        </span>
+        <h1>FinnAI</h1>
+      </a>
+
+      <nav>
+        <ul>
+          <li><a href="#services">产品</a></li>
+          <li><a href="#models">模型</a></li>
+          <li><a href="#about">关于</a></li>
+          <li><a href="#contact">联系我们</a></li>
+        </ul>
+      </nav>
+
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn-ghost" onclick="openModalDemo()">演示</button>
+        <button class="btn-cta" onclick="scrollToSection('#contact')">免费试用</button>
+        <button class="hamburger" aria-label="打开菜单" onclick="toggleMobile()">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container hero" style="padding-top:28px">
+      <div class="hero-left">
+        <h2 class="fade-up">FinnAI — 以速度与质量，赋能创作</h2>
+        <p class="lead fade-up" style="transition-delay:.08s">
+          专注于多模态 AI 工具（图像 / 视频 / 语音），面向创作者与企业提供可扩展、低成本的生产级生成服务。
+        </p>
+
+        <div class="hero-actions fade-up" style="transition-delay:.14s">
+          <button class="btn-cta" onclick="scrollToSection('#models')">探索模型</button>
+          <button class="btn-ghost" onclick="scrollToSection('#services')">了解更多</button>
+        </div>
+
+        <div class="feature-list" aria-hidden="true" style="margin-top:18px">
+          <span class="pill">企业级稳定</span>
+          <span class="pill">多模态</span>
+          <span class="pill">极速部署</span>
+          <span class="pill">自定义微调</span>
+        </div>
+      </div>
+
+      <aside class="hero-card fade-up" style="transition-delay:.22s" aria-hidden="true">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <div class="small-muted">近期热门</div>
+            <h3 style="margin:6px 0 0">推荐模型</h3>
+          </div>
+          <div style="text-align:right">
+            <div class="small-muted">响应延迟</div>
+            <div style="font-weight:700">~80ms</div>
+          </div>
+        </div>
+
+        <div style="margin-top:6px">
+          <div class="model-row">
+            <div class="model-thumb">Img</div>
+            <div class="model-info">
+              <h4>Image-Turbo</h4>
+              <p>高质量图像生成（快速）</p>
+            </div>
+            <div style="margin-left:auto"><button class="btn-cta" onclick="openModel('Image-Turbo')">试用</button></div>
+          </div>
+
+          <div class="model-row">
+            <div class="model-thumb">Vid</div>
+            <div class="model-info">
+              <h4>Vidu-Pro</h4>
+              <p>图像 / 文本 → 短视频</p>
+            </div>
+            <div style="margin-left:auto"><button class="btn-cta" onclick="openModel('Vidu-Pro')">试用</button></div>
+          </div>
+
+          <div class="model-row">
+            <div class="model-thumb">TTS</div>
+            <div class="model-info">
+              <h4>VoiceCraft</h4>
+              <p>自然声音质，支持多角色</p>
+            </div>
+            <div style="margin-left:auto"><button class="btn-cta" onclick="openModel('VoiceCraft')">试用</button></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Services -->
+    <section id="services" class="container" aria-labelledby="services-title">
+      <h2 id="services-title" style="margin:0 0 18px">核心服务</h2>
+      <div class="cards fade-up">
+        <div class="card">
+          <h3>图像生成服务</h3>
+          <p>从提示词到高保真图像；支持批量化接口与样式锁定，适用于电商、游戏、美术创作。</p>
+          <div class="card-footer">
+            <span class="small-muted">API / 控制台</span>
+            <button class="btn-cta" onclick="openModel('Image-Turbo')">体验</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>视频 & 动画</h3>
+          <p>单张图片或文本快速生成短视频，提供帧插值、风格一致性与音画对齐工具链。</p>
+          <div class="card-footer">
+            <span class="small-muted">渲染加速</span>
+            <button class="btn-cta" onclick="openModel('Vidu-Pro')">体验</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>语音与数字人</h3>
+          <p>高保真 TTS、角色配音与语音克隆，支持多语种与情感表达调控。</p>
+          <div class="card-footer">
+            <span class="small-muted">低延迟</span>
+            <button class="btn-cta" onclick="openModel('VoiceCraft')">体验</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Models -->
+    <section id="models" class="container" aria-labelledby="models-title">
+      <h2 id="models-title" style="margin:0 0 18px">模型库</h2>
+      <p class="small-muted" style="margin-bottom:18px">可按任务 / 行业 / 速度筛选 — 点击“查看详情”获取即时试用或 SDK 接入信息。</p>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Image-Turbo</h3>
+          <p>超低延迟图像模型，适合快速迭代场景与可控风格化输出。</p>
+          <div class="card-footer">
+            <span class="small-muted">适用：电商 / 创意</span>
+            <button class="btn-cta" onclick="openModelModal('Image-Turbo','一款用于快速生成高质量图像的模型，支持多种风格和批量接口。')">查看详情</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Vidu-Pro</h3>
+          <p>图像/文本 → 视频，支持镜头运动、转场与帧风格一致化处理。</p>
+          <div class="card-footer">
+            <span class="small-muted">适用：短视频 / 广告</span>
+            <button class="btn-cta" onclick="openModelModal('Vidu-Pro','用于快速生成短片与动画的模型，提供多种输出帧率与清晰度选项。')">查看详情</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>VoiceCraft</h3>
+          <p>自然语音合成与角色配音，支持多语种与情感控制。</p>
+          <div class="card-footer">
+            <span class="small-muted">适用：有声读物 / 广播</span>
+            <button class="btn-cta" onclick="openModelModal('VoiceCraft','高保真语音合成，低延迟，支持风格迁移与音色微调。')">查看详情</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="container" aria-labelledby="about-title">
+      <h2 id="about-title" style="margin:0 0 18px">关于 FinnAI</h2>
+      <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <p class="small-muted">FinnAI 成立于 2024 年，专注于将生产级 AI 能力交付给内容创作者和企业客户。我们的目标是做到“速度可控、成本可控、结果可用”。</p>
+          <ul style="margin-top:12px;color:var(--muted);padding-left:18px">
+            <li>企业级 SLA 支持</li>
+            <li>私有部署与云端托管均可</li>
+            <li>支持模型微调与定制化服务</li>
+          </ul>
+        </div>
+
+        <div style="width:320px">
+          <div class="contact-card">
+            <strong>联系我们</strong>
+            <p class="small-muted" style="margin-top:8px">Email: <a href="mailto:3405224514@qq.com" style="color:#bfefff;text-decoration:none">3405224514@qq.com</a></p>
+            <p class="small-muted">地址: 中国 · 杭州</p>
+            <p class="small-muted">电话:（可选）</p>
+            <div style="margin-top:10px">
+              <button class="btn-cta" onclick="scrollToSection('#contact')">请求演示</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="container" aria-labelledby="contact-title">
+      <h2 id="contact-title" style="margin:0 0 18px">联系与试用</h2>
+
+      <div class="contact-grid">
+        <div>
+          <p class="small-muted">填写下面信息，我们会在工作日内尽快与您联系（或直接发邮件至 <strong>3405224514@qq.com</strong>）。</p>
+
+          <form onsubmit="submitContact(event)" style="margin-top:12px">
+            <label>姓名</label>
+            <input type="text" id="c-name" placeholder="例如：张三" required>
+
+            <label style="margin-top:12px">公司 / 团队</label>
+            <input type="text" id="c-company" placeholder="例如：创意工作室">
+
+            <label style="margin-top:12px">需求简述</label>
+            <textarea id="c-msg" placeholder="请简要描述你的需求，例如：想做一个 30s 的视频广告..." required></textarea>
+
+            <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+              <button type="submit" class="btn-cta">发送请求</button>
+              <button type="button" class="btn-ghost" onclick="resetContact()">清空</button>
+            </div>
+            <p id="form-msg" style="margin-top:10px;color:var(--muted);font-size:13px"></p>
+          </form>
+        </div>
+
+        <div>
+          <div class="contact-card">
+            <strong>办公地址</strong>
+            <p class="small-muted" style="margin-top:8px">中国 · 杭州</p>
+            <p class="small-muted">邮箱：<a href="mailto:3405224514@qq.com" style="color:#bfefff;text-decoration:none">3405224514@qq.com</a></p>
+            <p class="small-muted">如需企业对接，请在表单中注明公司信息与合作期望。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal backdrop -->
+  <div id="modal-back" class="modal-backdrop" role="dialog" aria-hidden="true">
+    <div class="modal" role="document" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 id="modal-title">模型详情</h3>
+          <div class="small-muted" id="modal-sub">简介</div>
+        </div>
+        <div>
+          <button class="close-x" aria-label="关闭" onclick="closeModal()">✕</button>
+        </div>
+      </div>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.04);margin:12px 0">
+      <p id="modal-body">这里会显示模型的更多介绍与接入方式。演示版仅提供信息展示。</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+        <button class="btn-ghost" onclick="closeModal()">关闭</button>
+        <button class="btn-cta" onclick="contactFromModal()">请求试用</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© <strong>FinnAI</strong> 2025 · All Rights Reserved.</div>
+      <div class="small-muted">邮箱: <a href="mailto:3405224514@qq.com" style="color:#bfefff;text-decoration:none">3405224514@qq.com</a> · 地址: 中国·杭州</div>
+    </div>
+  </footer>
+
+  <script>
+    // Basic utilities
+    function q(sel){return document.querySelector(sel)}
+    function qa(sel){return document.querySelectorAll(sel)}
+
+    // Smooth scroll
+    function scrollToSection(sel){
+      const el = document.querySelector(sel);
+      if(!el) return;
+      el.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    // Modal logic
+    const modalBack = q('#modal-back');
+    function openModel(name){
+      openModelModal(name, name + ' — 立即体验（演示）。');
+    }
+    function openModelModal(title, subtitle){
+      q('#modal-title').innerText = title;
+      q('#modal-sub').innerText = subtitle || '';
+      q('#modal-body').innerText = (subtitle ? subtitle + '\\n\\n' : '') + '接入方式：通过 API Key 或 控制台快速试用。若需企业级 SLA 请联系商务。';
+      modalBack.style.display = 'flex';
+      modalBack.setAttribute('aria-hidden','false');
+      setTimeout(()=> modalBack.classList.add('in-view'),20);
+    }
+    function closeModal(){
+      modalBack.classList.remove('in-view');
+      setTimeout(()=> {
+        modalBack.style.display='none';
+        modalBack.setAttribute('aria-hidden','true');
+      },200);
+    }
+    modalBack.addEventListener('click', (e)=>{ if(e.target === modalBack) closeModal(); });
+
+    // Demo modal
+    function openModalDemo(){ openModelModal('在线演示', '快速体验 FinnAI 的生成能力'); }
+
+    // Contact form (simple local-handling: mailto + user feedback)
+    function submitContact(e){
+      e.preventDefault();
+      const name = q('#c-name').value.trim();
+      const company = q('#c-company').value.trim();
+      const msg = q('#c-msg').value.trim();
+      if(!name || !msg){ q('#form-msg').innerText = '请填写必填项（姓名与需求简述）'; return; }
+      // create mailto for user's local email client (best-effort)
+      const subject = encodeURIComponent('FinnAI 试用请求 — ' + (company || name));
+      const body = encodeURIComponent('姓名: ' + name + '\\n公司: ' + company + '\\n\\n需求描述:\\n' + msg);
+      const mailto = 'mailto:3405224514@qq.com?subject=' + subject + '&body=' + body;
+      // open mail client, and show friendly message
+      window.location.href = mailto;
+      q('#form-msg').innerText = '已打开邮箱客户端，请完成发送。若没有邮箱客户端，请直接发送邮件至 3405224514@qq.com';
+    }
+    function resetContact(){ q('#c-name').value=''; q('#c-company').value=''; q('#c-msg').value=''; q('#form-msg').innerText=''; }
+
+    // Mobile menu (simple toggle)
+    function toggleMobile(){
+      const nav = document.querySelector('nav ul');
+      if(!nav) return;
+      if(nav.style.display === 'flex'){ nav.style.display='none'; }
+      else{ nav.style.display='flex'; nav.style.flexDirection='column'; nav.style.position='absolute'; nav.style.right='24px'; nav.style.top='64px'; nav.style.background='linear-gradient(180deg, rgba(2,6,23,0.9), rgba(2,6,23,0.85))'; nav.style.padding='12px'; nav.style.borderRadius='12px'; nav.style.boxShadow='0 10px 40px rgba(0,0,0,0.6)'; }
+    }
+
+    // reveal on scroll (simple)
+    const fades = document.querySelectorAll('.fade-up');
+    const obs = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){ e.target.classList.add('in-view'); }
+      })
+    }, {threshold:0.12});
+    fades.forEach(f => obs.observe(f));
+
+    // Accessibility: close modal with ESC
+    document.addEventListener('keydown', e=>{
+      if(e.key === 'Escape') closeModal();
+    });
+
+    // initial tiny animation for hero
+    window.addEventListener('load', ()=> {
+      document.querySelectorAll('.fade-up').forEach((el, idx)=>{
+        setTimeout(()=> el.classList.add('in-view'), 90 * idx);
+      });
+    });
+  </script>
+</body>
+</html>
